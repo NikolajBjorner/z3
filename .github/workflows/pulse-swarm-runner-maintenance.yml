@@ -41,7 +41,7 @@ jobs:
             $ancestor = Get-CimInstance Win32_Process -Filter "ProcessId=$($ancestor.ParentProcessId)"
           }
           if (-not $root -or -not $listener) { throw 'Could not identify this job runner installation' }
-          $services = @(Get-CimInstance Win32_Service | Where-Object { $_.ProcessId -ne 0 -and $_.ProcessId -in $ids })
+          $services = @(Get-CimInstance Win32_Service | Where-Object { $_.Name -like 'actions.runner.*' -and $_.ProcessId -ne 0 -and $_.ProcessId -in $ids })
           if ($services.Count -gt 1) { throw 'Ambiguous runner service ancestry' }
           $service = $services | Select-Object -First 1
           $builtin = if ($service.StartName -in @('LocalSystem', 'NT AUTHORITY\NetworkService', 'NT AUTHORITY\LocalService')) { $service.StartName } else { 'custom-or-no-service' }
